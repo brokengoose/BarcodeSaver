@@ -4,9 +4,13 @@ An Android app built with Jetpack Compose and Material 3 for scanning, labeling,
 
 ## Screenshots
 
-| Main Screen | Live Scanner | Detail (Light) | Detail (Dark) |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/main-screen.png" width="200" alt="Main screen showing saved barcodes" /> | <img src="docs/screenshots/scanner-screen.png" width="200" alt="Live camera scanner with Choose Image and Cancel buttons" /> | <img src="docs/screenshots/detail-light.png" width="200" alt="Full-screen barcode detail view with clickable URL in light mode" /> | <img src="docs/screenshots/detail-dark.png" width="200" alt="Full-screen barcode detail view in dark mode with black-on-white QR code" /> |
+| Main Screen | Live Scanner | Manual Entry |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/main-screen.png" width="220" alt="Main screen showing saved QR and Code 128 barcodes" /> | <img src="docs/screenshots/scanner-screen.png" width="220" alt="Live camera scanner with Choose Image, Enter Manually, and Cancel buttons" /> | <img src="docs/screenshots/manual-entry.png" width="220" alt="Manual entry dialog defaulting to Code 128 with live barcode preview" /> |
+
+| Detail (Code 128) | Detail (QR + Link) | Detail (Dark Mode) |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/detail-code128.png" width="220" alt="Full-screen Code 128 barcode detail view" /> | <img src="docs/screenshots/detail-light.png" width="220" alt="Full-screen QR code detail view with clickable URL in light mode" /> | <img src="docs/screenshots/detail-dark.png" width="220" alt="Full-screen QR code detail view in dark mode with black-on-white barcode" /> |
 
 ### Fold-Aware Layout (Unfolded Foldable)
 
@@ -16,11 +20,12 @@ On foldable devices, the barcode stays cleanly inside one pane and never crosses
 
 ## Features
 
-- **Main Collection Screen**: View all saved barcodes with crisp thumbnails, labels, format badges, and delete confirmation, plus a `+` button to scan new codes.
-- **Live Camera & Photo Scanner**: Defaults to live camera scanning via CameraX + ML Kit (`FORMAT_ALL_FORMATS`), with a torch toggle, **Choose Image** button (`PickVisualMedia`), and **Cancel** button.
-- **Custom Labeling & Local Persistence**: Prompts for a name/label after scanning and saves entries locally in JSON (`saved_barcodes.json`).
-- **Full-Screen & Fold-Aware Detail View**: Displays the barcode graphic as large as possible along with its name, format, decoded contents, **Copy** button, rename/delete actions, and a **Back** button. On foldable devices, automatically splits across vertical or horizontal `FoldingFeature` hinges/creases so the barcode never crosses the folding area.
+- **Main Collection Screen**: View all saved barcodes with crisp thumbnails, labels, format badges, and delete confirmation, plus a `+` button to add new codes.
+- **Live Camera, Photo & Manual Entry**: Defaults to live camera scanning via CameraX + ML Kit (`FORMAT_ALL_FORMATS`), with a torch toggle, **Choose Image** (`PickVisualMedia`), **Enter Manually** (defaulting to **Code 128** with format selection, live preview, and validation), and **Cancel**.
+- **Custom Labeling, Format Editing & Local Persistence**: Prompts for a name/label after scanning, supports editing both the label and barcode format from the detail screen, and saves entries locally in JSON (`saved_barcodes.json`).
+- **Full-Screen & Fold-Aware Detail View**: Displays the barcode graphic as large as possible along with its name, format, decoded contents, **Copy** button, edit/delete actions, and a **Back** button. On foldable devices, automatically splits across vertical or horizontal `FoldingFeature` hinges/creases so the barcode never crosses the folding area.
 - **Clickable Links**: Automatically detects `http://`, `https://`, and `www.` URLs in barcode contents so tapping opens the link in your browser.
+- **Material You Dynamic Color & Theme Support**: Adapts to system light/dark themes and Android 12+ dynamic wallpaper colors (falling back cleanly on Android 7.0–11), while always rendering barcodes pure black on pure white.
 - **Localization-Ready**: All UI titles, button labels, prompts, and format names live in `app/src/main/res/values/strings.xml`.
 
 ## Requirements

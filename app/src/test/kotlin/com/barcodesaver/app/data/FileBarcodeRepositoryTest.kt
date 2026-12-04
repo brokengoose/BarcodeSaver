@@ -54,9 +54,19 @@ class FileBarcodeRepositoryTest {
         val repo3 = FileBarcodeRepository(storageFile, dispatcher)
         assertEquals("City Library", repo3.getBarcodeById(first.id)?.label)
 
-        repo3.deleteBarcode(second.id)
-        assertNull(repo3.getBarcodeById(second.id))
-        assertEquals(1, repo3.barcodes.value.size)
+        repo3.updateBarcode(first.id, "Metro Library", BarcodeFormatType.CODABAR)
+        val updated = repo3.getBarcodeById(first.id)
+        assertEquals("Metro Library", updated?.label)
+        assertEquals(BarcodeFormatType.CODABAR, updated?.format)
+
+        val repo4 = FileBarcodeRepository(storageFile, dispatcher)
+        val reloaded = repo4.getBarcodeById(first.id)
+        assertEquals("Metro Library", reloaded?.label)
+        assertEquals(BarcodeFormatType.CODABAR, reloaded?.format)
+
+        repo4.deleteBarcode(second.id)
+        assertNull(repo4.getBarcodeById(second.id))
+        assertEquals(1, repo4.barcodes.value.size)
     }
 
     @Test

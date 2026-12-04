@@ -63,4 +63,19 @@ class BarcodeRendererTest {
     fun `empty payload returns null`() {
         assertNull(encodeBarcodeMatrix("", BarcodeFormatType.QR_CODE, 300, 300))
     }
+
+    @Test
+    fun `canEncodeFormat validates direct format encoding without fallback`() {
+        assertTrue(canEncodeFormat("9876543210", BarcodeFormatType.CODE_128))
+        assertTrue(canEncodeFormat("https://example.com", BarcodeFormatType.QR_CODE))
+        assertTrue(canEncodeFormat("4006381333931", BarcodeFormatType.EAN_13))
+        assertTrue(canEncodeFormat("036000291452", BarcodeFormatType.UPC_A))
+        assertTrue(canEncodeFormat("CODE39-123", BarcodeFormatType.CODE_39))
+        assertTrue(canEncodeFormat("1234567890", BarcodeFormatType.CODABAR))
+
+        assertFalse(canEncodeFormat("", BarcodeFormatType.CODE_128))
+        assertFalse(canEncodeFormat("NOT-EAN", BarcodeFormatType.EAN_13))
+        assertFalse(canEncodeFormat("12345", BarcodeFormatType.UPC_A))
+        assertFalse(canEncodeFormat("https://example.com", BarcodeFormatType.UNKNOWN))
+    }
 }

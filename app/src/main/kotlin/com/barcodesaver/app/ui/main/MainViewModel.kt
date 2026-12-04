@@ -42,6 +42,12 @@ class BarcodeCollectionViewModel(
         }
     }
 
+    fun updateBarcode(id: String, newLabel: String, newFormat: BarcodeFormatType) {
+        viewModelScope.launch {
+            repository.updateBarcode(id, newLabel, newFormat)
+        }
+    }
+
     fun deleteBarcode(id: String) {
         viewModelScope.launch {
             repository.deleteBarcode(id)

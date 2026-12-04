@@ -28,6 +28,8 @@ interface BarcodeRepository {
 
     suspend fun updateLabel(id: String, newLabel: String)
 
+    suspend fun updateBarcode(id: String, newLabel: String, newFormat: BarcodeFormatType)
+
     suspend fun deleteBarcode(id: String)
 
     fun getBarcodeById(id: String): SavedBarcode?
@@ -77,6 +79,16 @@ class FileBarcodeRepository(
         mutateAndPersist { current ->
             current.map { item ->
                 if (item.id == id) item.copy(label = trimmed) else item
+            }
+        }
+    }
+
+    override suspend fun updateBarcode(id: String, newLabel: String, newFormat: BarcodeFormatType) {
+        val trimmed = newLabel.trim()
+        if (trimmed.isEmpty()) return
+        mutateAndPersist { current ->
+            current.map { item ->
+                if (item.id == id) item.copy(label = trimmed, format = newFormat) else item
             }
         }
     }

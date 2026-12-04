@@ -26,11 +26,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FlashOff
 import androidx.compose.material.icons.filled.FlashOn
 import androidx.compose.material.icons.filled.PhotoLibrary
@@ -39,6 +42,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -77,7 +81,10 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.barcodesaver.app.R
+import com.barcodesaver.app.barcode.canEncodeFormat
 import com.barcodesaver.app.data.BarcodeFormatType
+import com.barcodesaver.app.ui.components.BarcodeFormatDropdown
+import com.barcodesaver.app.ui.components.BarcodeGraphic
 import com.barcodesaver.app.ui.components.labelResId
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
@@ -117,6 +124,7 @@ fun ScannerScreen(
     var torchEnabled by remember { mutableStateOf(false) }
     var isProcessingImage by remember { mutableStateOf(false) }
     var pendingScan by remember { mutableStateOf<PendingBarcodeScan?>(null) }
+    var showManualEntry by remember { mutableStateOf(false) }
 
     val barcodeScanner = remember {
         val options = BarcodeScannerOptions.Builder()
@@ -204,9 +212,9 @@ fun ScannerScreen(
                 LiveCameraPreview(
                     barcodeScanner = barcodeScanner,
                     torchEnabled = torchEnabled,
-                    isPaused = pendingScan != null || isProcessingImage,
+                    isPaused = pendingScan != null || showManualEntry || isProcessingImage,
                     onBarcodeDetected = { detected ->
-                        if (pendingScan == null && !isProcessingImage) {
+                        if (pendingScan == null && !showManualEntry && !isProcessingImage) {
                             pendingScan = detected
                         }
                     },
@@ -270,24 +278,69 @@ fun ScannerScreen(
                 }
             }
 
-            // Bottom action buttons: Choose Image & Cancel
+            // Bottom action buttons: Choose Image, Enter Manually, & Cancel
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .align(Alignment.BottomCenter),
                 color = Color.Black.copy(alpha = 0.72f),
             ) {
-                Row(
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .navigationBarsPadding()
-                        .padding(horizontal = 16.dp, vertical = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
-                    verticalAlignment = Alignment.CenterVertically,
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Button(
+                            onClick = {
+                                pickMediaLauncher.launch(
+                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                                )
+                            },
+                            enabled = !isProcessingImage,
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.PhotoLibrary,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = stringResource(R.string.action_choose_image),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+
+                        FilledTonalButton(
+                            onClick = { showManualEntry = true },
+                            enabled = !isProcessingImage,
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Edit,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = stringResource(R.string.action_enter_manually),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+
                     OutlinedButton(
                         onClick = onCancel,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.outlinedButtonColors(
                             contentColor = Color.White,
                         ),
@@ -301,28 +354,6 @@ fun ScannerScreen(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = stringResource(R.string.action_cancel),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-
-                    Button(
-                        onClick = {
-                            pickMediaLauncher.launch(
-                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
-                            )
-                        },
-                        enabled = !isProcessingImage,
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.PhotoLibrary,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = stringResource(R.string.action_choose_image),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -350,6 +381,16 @@ fun ScannerScreen(
             onSave = { label ->
                 pendingScan = null
                 onSaveBarcode(label, scan.rawValue, scan.displayValue, scan.format)
+            },
+        )
+    }
+
+    if (showManualEntry) {
+        ManualEntryDialog(
+            onDismiss = { showManualEntry = false },
+            onSave = { label, rawValue, format ->
+                showManualEntry = false
+                onSaveBarcode(label, rawValue, rawValue, format)
             },
         )
     }
@@ -565,6 +606,123 @@ private fun LabelBarcodeDialog(
         dismissButton = {
             TextButton(onClick = onDismissRescan) {
                 Text(stringResource(R.string.action_scan_again))
+            }
+        },
+    )
+}
+
+@Composable
+private fun ManualEntryDialog(
+    onDismiss: () -> Unit,
+    onSave: (label: String, rawValue: String, format: BarcodeFormatType) -> Unit,
+) {
+    var labelText by remember { mutableStateOf("") }
+    var valueText by remember { mutableStateOf("") }
+    var selectedFormat by remember { mutableStateOf(BarcodeFormatType.CODE_128) }
+    val focusRequester = remember { FocusRequester() }
+
+    val trimmedValue = valueText.trim()
+    val isValidForFormat = remember(trimmedValue, selectedFormat) {
+        trimmedValue.isNotEmpty() && canEncodeFormat(trimmedValue, selectedFormat)
+    }
+
+    LaunchedEffect(Unit) {
+        focusRequester.requestFocus()
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = stringResource(R.string.dialog_manual_entry_title),
+                fontWeight = FontWeight.SemiBold,
+            )
+        },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                OutlinedTextField(
+                    value = labelText,
+                    onValueChange = { labelText = it },
+                    label = { Text(stringResource(R.string.field_label_name)) },
+                    placeholder = { Text(stringResource(R.string.field_placeholder_name)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.Words,
+                        imeAction = ImeAction.Next,
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusRequester(focusRequester),
+                )
+
+                OutlinedTextField(
+                    value = valueText,
+                    onValueChange = { valueText = it },
+                    label = { Text(stringResource(R.string.field_barcode_value)) },
+                    placeholder = { Text(stringResource(R.string.field_placeholder_value)) },
+                    maxLines = 3,
+                    keyboardOptions = KeyboardOptions(
+                        imeAction = ImeAction.Done,
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onDone = {
+                            if (labelText.isNotBlank() && isValidForFormat) {
+                                onSave(labelText.trim(), trimmedValue, selectedFormat)
+                            }
+                        },
+                    ),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+
+                BarcodeFormatDropdown(
+                    selectedFormat = selectedFormat,
+                    onFormatSelected = { selectedFormat = it },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+
+                if (trimmedValue.isNotEmpty()) {
+                    if (isValidForFormat) {
+                        val formatLabel = stringResource(selectedFormat.labelResId())
+                        BarcodeGraphic(
+                            rawValue = trimmedValue,
+                            format = selectedFormat,
+                            contentDescription = stringResource(
+                                R.string.content_desc_barcode_graphic,
+                                labelText.ifBlank { trimmedValue },
+                                formatLabel,
+                            ),
+                            isThumbnail = true,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(96.dp),
+                        )
+                    } else {
+                        Text(
+                            text = stringResource(
+                                R.string.error_invalid_for_format,
+                                stringResource(selectedFormat.labelResId()),
+                            ),
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = { onSave(labelText.trim(), trimmedValue, selectedFormat) },
+                enabled = labelText.isNotBlank() && isValidForFormat,
+            ) {
+                Text(stringResource(R.string.action_save))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.action_cancel))
             }
         },
     )

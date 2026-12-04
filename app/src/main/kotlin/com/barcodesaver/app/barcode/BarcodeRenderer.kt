@@ -59,6 +59,16 @@ fun encodeBarcodeMatrix(
     return null
 }
 
+/**
+ * Returns `true` if [rawValue] can be directly encoded in [format] without falling back to
+ * another symbology.
+ */
+fun canEncodeFormat(rawValue: String, format: BarcodeFormatType): Boolean {
+    if (rawValue.isEmpty()) return false
+    val zxingFormat = format.toZxingFormat() ?: return false
+    return tryEncode(MultiFormatWriter(), rawValue, zxingFormat, targetWidth = 200, targetHeight = 200) != null
+}
+
 private fun tryEncode(
     writer: MultiFormatWriter,
     rawValue: String,

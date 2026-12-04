@@ -65,8 +65,8 @@ fun MainNavigation(repository: BarcodeRepository) {
                 BarcodeDetailScreen(
                     barcode = barcode,
                     onBack = popBack,
-                    onRename = { newLabel ->
-                        collectionViewModel.updateLabel(route.barcodeId, newLabel)
+                    onEdit = { newLabel, newFormat ->
+                        collectionViewModel.updateBarcode(route.barcodeId, newLabel, newFormat)
                     },
                     onDelete = {
                         collectionViewModel.deleteBarcode(route.barcodeId)

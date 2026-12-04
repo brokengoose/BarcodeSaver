@@ -34,15 +34,21 @@
     <string name="dialog_label_scanned_contents">Scanned contents</string>
     <string name="field_placeholder_name">e.g. Library Card, Guest Wi-Fi</string>
     <string name="action_scan_again">Scan Again</string>
+    <string name="action_enter_manually">Enter Manually</string>
+    <string name="dialog_manual_entry_title">Enter barcode manually</string>
+    <string name="field_barcode_value">Number or contents</string>
+    <string name="field_placeholder_value">e.g. 1234567890</string>
+    <string name="field_barcode_format">Barcode format</string>
+    <string name="error_invalid_for_format">This value isn\'t valid for %1$s. Try Code 128 or QR Code.</string>
 
     <!-- Detail Screen -->
     <string name="detail_default_title">Barcode</string>
-    <string name="action_rename_barcode">Rename barcode</string>
+    <string name="action_edit_barcode">Edit barcode</string>
     <string name="action_delete_barcode">Delete barcode</string>
     <string name="detail_not_found">Barcode not found</string>
     <string name="action_back_to_barcodes">Back to Barcodes</string>
     <string name="detail_contents_title">Contents</string>
-    <string name="dialog_rename_title">Rename barcode</string>
+    <string name="dialog_edit_title">Edit barcode</string>
     <string name="snackbar_copied">Copied to clipboard</string>
     <string name="snackbar_unable_to_open_link">Unable to open link</string>
 

@@ -65,9 +65,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.barcodesaver.app.R
+import com.barcodesaver.app.barcode.canEncodeFormat
 import com.barcodesaver.app.barcode.extractOpenableUrl
 import com.barcodesaver.app.data.BarcodeFormatType
 import com.barcodesaver.app.data.SavedBarcode
+import com.barcodesaver.app.ui.components.BarcodeFormatDropdown
 import com.barcodesaver.app.ui.components.BarcodeGraphic
 import com.barcodesaver.app.ui.components.labelResId
 import com.barcodesaver.app.ui.foldable.FoldGeometry
@@ -87,7 +89,7 @@ import kotlinx.coroutines.launch
 fun BarcodeDetailScreen(
     barcode: SavedBarcode?,
     onBack: () -> Unit,
-    onRename: (String) -> Unit,
+    onEdit: (newLabel: String, newFormat: BarcodeFormatType) -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
     foldGeometry: FoldGeometry? = rememberFoldGeometry(),
@@ -95,7 +97,7 @@ fun BarcodeDetailScreen(
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
-    var showRenameDialog by remember { mutableStateOf(false) }
+    var showEditDialog by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
     var containerBounds by remember { mutableStateOf(Rect.Zero) }
 
@@ -122,10 +124,10 @@ fun BarcodeDetailScreen(
                 },
                 actions = {
                     if (barcode != null) {
-                        IconButton(onClick = { showRenameDialog = true }) {
+                        IconButton(onClick = { showEditDialog = true }) {
                             Icon(
                                 imageVector = Icons.Default.Edit,
-                                contentDescription = stringResource(R.string.action_rename_barcode),
+                                contentDescription = stringResource(R.string.action_edit_barcode),
                             )
                         }
                         IconButton(onClick = { showDeleteDialog = true }) {
@@ -305,13 +307,13 @@ fun BarcodeDetailScreen(
         }
     }
 
-    if (showRenameDialog && barcode != null) {
-        RenameBarcodeDialog(
-            currentLabel = barcode.label,
-            onDismiss = { showRenameDialog = false },
-            onConfirm = { newLabel ->
-                showRenameDialog = false
-                onRename(newLabel)
+    if (showEditDialog && barcode != null) {
+        EditBarcodeDialog(
+            barcode = barcode,
+            onDismiss = { showEditDialog = false },
+            onConfirm = { newLabel, newFormat ->
+                showEditDialog = false
+                onEdit(newLabel, newFormat)
             },
         )
     }
@@ -537,28 +539,74 @@ private fun ContentsCard(
 }
 
 @Composable
-private fun RenameBarcodeDialog(
-    currentLabel: String,
+private fun EditBarcodeDialog(
+    barcode: SavedBarcode,
     onDismiss: () -> Unit,
-    onConfirm: (String) -> Unit,
+    onConfirm: (String, BarcodeFormatType) -> Unit,
 ) {
-    var labelText by remember(currentLabel) { mutableStateOf(currentLabel) }
+    var labelText by remember(barcode.id, barcode.label) { mutableStateOf(barcode.label) }
+    var selectedFormat by remember(barcode.id, barcode.format) {
+        mutableStateOf(
+            if (barcode.format == BarcodeFormatType.UNKNOWN) BarcodeFormatType.QR_CODE else barcode.format,
+        )
+    }
+    val isValidForFormat = remember(barcode.rawValue, selectedFormat) {
+        canEncodeFormat(barcode.rawValue, selectedFormat)
+    }
+
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.dialog_rename_title)) },
+        title = { Text(stringResource(R.string.dialog_edit_title)) },
         text = {
-            OutlinedTextField(
-                value = labelText,
-                onValueChange = { labelText = it },
-                label = { Text(stringResource(R.string.field_label_name)) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                OutlinedTextField(
+                    value = labelText,
+                    onValueChange = { labelText = it },
+                    label = { Text(stringResource(R.string.field_label_name)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+
+                BarcodeFormatDropdown(
+                    selectedFormat = selectedFormat,
+                    onFormatSelected = { selectedFormat = it },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+
+                if (isValidForFormat) {
+                    val formatLabel = stringResource(selectedFormat.labelResId())
+                    BarcodeGraphic(
+                        rawValue = barcode.rawValue,
+                        format = selectedFormat,
+                        contentDescription = stringResource(
+                            R.string.content_desc_barcode_graphic,
+                            labelText.ifBlank { barcode.label },
+                            formatLabel,
+                        ),
+                        isThumbnail = true,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(96.dp),
+                    )
+                } else {
+                    Text(
+                        text = stringResource(
+                            R.string.error_invalid_for_format,
+                            stringResource(selectedFormat.labelResId()),
+                        ),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+            }
         },
         confirmButton = {
             Button(
-                onClick = { onConfirm(labelText.trim()) },
-                enabled = labelText.isNotBlank(),
+                onClick = { onConfirm(labelText.trim(), selectedFormat) },
+                enabled = labelText.isNotBlank() && isValidForFormat,
             ) {
                 Text(stringResource(R.string.action_save))
             }
@@ -587,7 +635,7 @@ private fun BarcodeDetailPhonePreview() {
         BarcodeDetailScreen(
             barcode = samplePreviewBarcode,
             onBack = {},
-            onRename = {},
+            onEdit = { _, _ -> },
             onDelete = {},
             foldGeometry = null,
         )
@@ -601,7 +649,7 @@ private fun BarcodeDetailVerticalFoldPreview() {
         BarcodeDetailScreen(
             barcode = samplePreviewBarcode,
             onBack = {},
-            onRename = {},
+            onEdit = { _, _ -> },
             onDelete = {},
             foldGeometry = FoldGeometry(
                 boundsInWindow = Rect(left = 1050f, top = 0f, right = 1050f, bottom = 2000f),
@@ -620,7 +668,7 @@ private fun BarcodeDetailHorizontalFoldPreview() {
         BarcodeDetailScreen(
             barcode = samplePreviewBarcode,
             onBack = {},
-            onRename = {},
+            onEdit = { _, _ -> },
             onDelete = {},
             foldGeometry = FoldGeometry(
                 boundsInWindow = Rect(left = 0f, top = 1100f, right = 2000f, bottom = 1140f),
