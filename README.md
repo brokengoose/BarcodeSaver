@@ -40,3 +40,7 @@ On foldable devices, the barcode stays cleanly inside one pane and never crosses
 ```
 
 The debug APK is generated at `app/build/outputs/apk/debug/app-debug.apk`.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
