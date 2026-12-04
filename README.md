@@ -2,6 +2,18 @@
 
 An Android app built with Jetpack Compose and Material 3 for scanning, labeling, saving, and displaying barcodes and QR codes.
 
+## Screenshots
+
+| Main Screen | Live Scanner | Detail (Light) | Detail (Dark) |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/main-screen.png" width="200" alt="Main screen showing saved barcodes" /> | <img src="docs/screenshots/scanner-screen.png" width="200" alt="Live camera scanner with Choose Image and Cancel buttons" /> | <img src="docs/screenshots/detail-light.png" width="200" alt="Full-screen barcode detail view with clickable URL in light mode" /> | <img src="docs/screenshots/detail-dark.png" width="200" alt="Full-screen barcode detail view in dark mode with black-on-white QR code" /> |
+
+### Fold-Aware Layout (Unfolded Foldable)
+
+On foldable devices, the barcode stays cleanly inside one pane and never crosses the center fold or hinge:
+
+<img src="docs/screenshots/detail-foldable.png" width="440" alt="Fold-aware split detail view on an unfolded foldable phone" />
+
 ## Features
 
 - **Main Collection Screen**: View all saved barcodes with crisp thumbnails, labels, format badges, and delete confirmation, plus a `+` button to scan new codes.
