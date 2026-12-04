@@ -36,6 +36,9 @@ fun MainNavigation(repository: BarcodeRepository) {
                     barcodes = barcodes,
                     onScanClick = { backStack.add(ScannerRoute) },
                     onBarcodeClick = { barcodeId -> backStack.add(DetailRoute(barcodeId)) },
+                    onMoveBarcode = { fromIndex, toIndex ->
+                        collectionViewModel.moveBarcode(fromIndex, toIndex)
+                    },
                     onDeleteBarcode = { barcodeId -> collectionViewModel.deleteBarcode(barcodeId) },
                 )
             }

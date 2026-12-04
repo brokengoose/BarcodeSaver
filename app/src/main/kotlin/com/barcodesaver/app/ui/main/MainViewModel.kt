@@ -48,6 +48,12 @@ class BarcodeCollectionViewModel(
         }
     }
 
+    fun moveBarcode(fromIndex: Int, toIndex: Int) {
+        viewModelScope.launch {
+            repository.moveBarcode(fromIndex, toIndex)
+        }
+    }
+
     fun deleteBarcode(id: String) {
         viewModelScope.launch {
             repository.deleteBarcode(id)

@@ -17,6 +17,12 @@
     <string name="content_desc_delete_barcode">Delete %1$s</string>
     <string name="dialog_delete_title">Delete barcode?</string>
     <string name="dialog_delete_message">Remove \"%1$s\" from your saved barcodes?</string>
+    <string name="action_reorder_barcodes">Reorder barcodes</string>
+    <string name="action_done">Done</string>
+    <string name="title_reorder_barcodes">Reorder barcodes</string>
+    <string name="content_desc_drag_handle">Drag to reorder %1$s</string>
+    <string name="content_desc_move_up">Move %1$s up</string>
+    <string name="content_desc_move_down">Move %1$s down</string>
 
     <!-- Scanner Screen -->
     <string name="scanner_title">Scanner</string>

@@ -30,6 +30,8 @@ interface BarcodeRepository {
 
     suspend fun updateBarcode(id: String, newLabel: String, newFormat: BarcodeFormatType)
 
+    suspend fun moveBarcode(fromIndex: Int, toIndex: Int)
+
     suspend fun deleteBarcode(id: String)
 
     fun getBarcodeById(id: String): SavedBarcode?
@@ -93,6 +95,19 @@ class FileBarcodeRepository(
         }
     }
 
+    override suspend fun moveBarcode(fromIndex: Int, toIndex: Int) {
+        if (fromIndex == toIndex) return
+        mutateAndPersist { current ->
+            if (fromIndex !in current.indices || toIndex !in current.indices) {
+                current
+            } else {
+                current.toMutableList().apply {
+                    add(toIndex, removeAt(fromIndex))
+                }
+            }
+        }
+    }
+
     override suspend fun deleteBarcode(id: String) {
         mutateAndPersist { current ->
             current.filterNot { it.id == id }
@@ -120,7 +135,6 @@ class FileBarcodeRepository(
                 emptyList()
             } else {
                 json.decodeFromString<List<SavedBarcode>>(content)
-                    .sortedByDescending { it.createdAtMillis }
             }
         } catch (_: Exception) {
             emptyList()

@@ -1,5 +1,6 @@
 package com.barcodesaver.app.ui.main
 
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,11 +15,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.DragHandle
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.QrCodeScanner
+import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -34,18 +40,24 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.barcodesaver.app.R
 import com.barcodesaver.app.data.BarcodeFormatType
 import com.barcodesaver.app.data.SavedBarcode
@@ -54,7 +66,7 @@ import com.barcodesaver.app.ui.components.labelResId
 import com.barcodesaver.app.ui.theme.BarcodeSaverTheme
 
 /**
- * Home screen listing all saved barcodes with a '+' FAB to launch the scanner.
+ * Home screen listing all saved barcodes with reordering support and a '+' FAB to launch the scanner.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -62,10 +74,26 @@ fun MainScreen(
     barcodes: List<SavedBarcode>,
     onScanClick: () -> Unit,
     onBarcodeClick: (String) -> Unit,
+    onMoveBarcode: (fromIndex: Int, toIndex: Int) -> Unit,
     onDeleteBarcode: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var pendingDelete by remember { mutableStateOf<SavedBarcode?>(null) }
+    var isReordering by remember { mutableStateOf(false) }
+    val gridState = rememberLazyGridState()
+    var draggedItemKey by remember { mutableStateOf<String?>(null) }
+    var dragDelta by remember { mutableStateOf(Offset.Zero) }
+
+    val currentBarcodes by rememberUpdatedState(barcodes)
+    val currentOnMove by rememberUpdatedState(onMoveBarcode)
+
+    LaunchedEffect(barcodes.size) {
+        if (barcodes.size <= 1) {
+            isReordering = false
+            draggedItemKey = null
+            dragDelta = Offset.Zero
+        }
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -73,9 +101,31 @@ fun MainScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = stringResource(R.string.app_name),
+                        text = stringResource(
+                            if (isReordering) R.string.title_reorder_barcodes else R.string.app_name,
+                        ),
                         fontWeight = FontWeight.SemiBold,
                     )
+                },
+                actions = {
+                    if (isReordering) {
+                        TextButton(
+                            onClick = {
+                                isReordering = false
+                                draggedItemKey = null
+                                dragDelta = Offset.Zero
+                            },
+                        ) {
+                            Text(stringResource(R.string.action_done))
+                        }
+                    } else if (barcodes.size > 1) {
+                        IconButton(onClick = { isReordering = true }) {
+                            Icon(
+                                imageVector = Icons.Default.SwapVert,
+                                contentDescription = stringResource(R.string.action_reorder_barcodes),
+                            )
+                        }
+                    }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surface,
@@ -84,15 +134,17 @@ fun MainScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(
-                onClick = onScanClick,
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = stringResource(R.string.action_scan_barcode),
-                )
+            if (!isReordering) {
+                FloatingActionButton(
+                    onClick = onScanClick,
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = stringResource(R.string.action_scan_barcode),
+                    )
+                }
             }
         },
     ) { innerPadding ->
@@ -106,6 +158,7 @@ fun MainScreen(
         } else {
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(minSize = 320.dp),
+                state = gridState,
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding),
@@ -118,14 +171,88 @@ fun MainScreen(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                items(
+                itemsIndexed(
                     items = barcodes,
-                    key = { it.id },
-                ) { barcode ->
+                    key = { _, item -> item.id },
+                ) { index, barcode ->
+                    val isDragging = draggedItemKey == barcode.id
+                    val itemModifier = if (isDragging) {
+                        Modifier
+                            .zIndex(1f)
+                            .graphicsLayer {
+                                translationX = dragDelta.x
+                                translationY = dragDelta.y
+                                scaleX = 1.02f
+                                scaleY = 1.02f
+                                shadowElevation = 12f
+                            }
+                    } else {
+                        Modifier.animateItem()
+                    }
+
+                    val dragHandleModifier = if (isReordering) {
+                        Modifier.pointerInput(barcode.id) {
+                            detectDragGestures(
+                                onDragStart = {
+                                    draggedItemKey = barcode.id
+                                    dragDelta = Offset.Zero
+                                },
+                                onDragEnd = {
+                                    draggedItemKey = null
+                                    dragDelta = Offset.Zero
+                                },
+                                onDragCancel = {
+                                    draggedItemKey = null
+                                    dragDelta = Offset.Zero
+                                },
+                                onDrag = { change, dragAmount ->
+                                    change.consume()
+                                    if (draggedItemKey != barcode.id) return@detectDragGestures
+                                    dragDelta += dragAmount
+                                    val visibleItems = gridState.layoutInfo.visibleItemsInfo
+                                    val draggedInfo = visibleItems.firstOrNull { it.key == barcode.id }
+                                        ?: return@detectDragGestures
+                                    val centerX = draggedInfo.offset.x + draggedInfo.size.width / 2f + dragDelta.x
+                                    val centerY = draggedInfo.offset.y + draggedInfo.size.height / 2f + dragDelta.y
+                                    val targetInfo = visibleItems.firstOrNull { item ->
+                                        item.key != barcode.id &&
+                                            centerX >= item.offset.x &&
+                                            centerX <= item.offset.x + item.size.width &&
+                                            centerY >= item.offset.y &&
+                                            centerY <= item.offset.y + item.size.height
+                                    }
+                                    if (targetInfo != null) {
+                                        val fromIdx = currentBarcodes.indexOfFirst { it.id == barcode.id }
+                                        val toIdx = currentBarcodes.indexOfFirst { it.id == targetInfo.key }
+                                        if (fromIdx in currentBarcodes.indices &&
+                                            toIdx in currentBarcodes.indices &&
+                                            fromIdx != toIdx
+                                        ) {
+                                            dragDelta += Offset(
+                                                x = (draggedInfo.offset.x - targetInfo.offset.x).toFloat(),
+                                                y = (draggedInfo.offset.y - targetInfo.offset.y).toFloat(),
+                                            )
+                                            currentOnMove(fromIdx, toIdx)
+                                        }
+                                    }
+                                },
+                            )
+                        }
+                    } else {
+                        Modifier
+                    }
+
                     SavedBarcodeCard(
                         barcode = barcode,
+                        isReordering = isReordering,
+                        canMoveUp = index > 0,
+                        canMoveDown = index < barcodes.lastIndex,
                         onClick = { onBarcodeClick(barcode.id) },
                         onDeleteClick = { pendingDelete = barcode },
+                        onMoveUp = { onMoveBarcode(index, index - 1) },
+                        onMoveDown = { onMoveBarcode(index, index + 1) },
+                        dragHandleModifier = dragHandleModifier,
+                        modifier = itemModifier,
                     )
                 }
             }
@@ -193,13 +320,19 @@ private fun EmptyBarcodesState(modifier: Modifier = Modifier) {
 @Composable
 private fun SavedBarcodeCard(
     barcode: SavedBarcode,
+    isReordering: Boolean,
+    canMoveUp: Boolean,
+    canMoveDown: Boolean,
     onClick: () -> Unit,
     onDeleteClick: () -> Unit,
+    onMoveUp: () -> Unit,
+    onMoveDown: () -> Unit,
+    dragHandleModifier: Modifier,
     modifier: Modifier = Modifier,
 ) {
     val formatLabel = stringResource(barcode.format.labelResId())
     Card(
-        onClick = onClick,
+        onClick = { if (!isReordering) onClick() },
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -211,6 +344,17 @@ private fun SavedBarcodeCard(
                 .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            if (isReordering) {
+                Icon(
+                    imageVector = Icons.Default.DragHandle,
+                    contentDescription = stringResource(R.string.content_desc_drag_handle, barcode.label),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = dragHandleModifier
+                        .padding(end = 8.dp)
+                        .size(28.dp),
+                )
+            }
+
             BarcodeGraphic(
                 rawValue = barcode.rawValue,
                 format = barcode.format,
@@ -244,7 +388,7 @@ private fun SavedBarcodeCard(
                     overflow = TextOverflow.Ellipsis,
                 )
                 SuggestionChip(
-                    onClick = onClick,
+                    onClick = { if (!isReordering) onClick() },
                     label = {
                         Text(
                             text = formatLabel,
@@ -255,15 +399,40 @@ private fun SavedBarcodeCard(
                 )
             }
 
-            IconButton(onClick = onDeleteClick) {
-                Icon(
-                    imageVector = Icons.Default.DeleteOutline,
-                    contentDescription = stringResource(
-                        R.string.content_desc_delete_barcode,
-                        barcode.label,
-                    ),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            if (isReordering) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    IconButton(
+                        onClick = onMoveUp,
+                        enabled = canMoveUp,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.KeyboardArrowUp,
+                            contentDescription = stringResource(R.string.content_desc_move_up, barcode.label),
+                        )
+                    }
+                    IconButton(
+                        onClick = onMoveDown,
+                        enabled = canMoveDown,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.KeyboardArrowDown,
+                            contentDescription = stringResource(R.string.content_desc_move_down, barcode.label),
+                        )
+                    }
+                }
+            } else {
+                IconButton(onClick = onDeleteClick) {
+                    Icon(
+                        imageVector = Icons.Default.DeleteOutline,
+                        contentDescription = stringResource(
+                            R.string.content_desc_delete_barcode,
+                            barcode.label,
+                        ),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
     }
@@ -277,6 +446,7 @@ private fun MainScreenEmptyPreview() {
             barcodes = emptyList(),
             onScanClick = {},
             onBarcodeClick = {},
+            onMoveBarcode = { _, _ -> },
             onDeleteBarcode = {},
         )
     }
@@ -307,6 +477,7 @@ private fun MainScreenPopulatedPreview() {
             ),
             onScanClick = {},
             onBarcodeClick = {},
+            onMoveBarcode = { _, _ -> },
             onDeleteBarcode = {},
         )
     }

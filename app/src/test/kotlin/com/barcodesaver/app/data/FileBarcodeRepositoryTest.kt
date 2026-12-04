@@ -86,4 +86,35 @@ class FileBarcodeRepositoryTest {
         )
         assertEquals("Ticket", repo.getBarcodeById(added.id)?.label)
     }
+
+    @Test
+    fun `reorders barcodes and persists custom order across restarts`() = runTest {
+        val storageFile = File(tempFolder.root, "ordered.json")
+        val dispatcher = UnconfinedTestDispatcher(testScheduler)
+
+        val repo1 = FileBarcodeRepository(storageFile, dispatcher)
+        repo1.addBarcode("First", "111", "111", BarcodeFormatType.CODE_128)
+        repo1.addBarcode("Second", "222", "222", BarcodeFormatType.CODE_128)
+        repo1.addBarcode("Third", "333", "333", BarcodeFormatType.CODE_128)
+        assertEquals(listOf("Third", "Second", "First"), repo1.barcodes.value.map { it.label })
+
+        // Move "First" (index 2) to top (index 0)
+        repo1.moveBarcode(2, 0)
+        assertEquals(listOf("First", "Third", "Second"), repo1.barcodes.value.map { it.label })
+
+        // Invalid and no-op moves should keep order unchanged
+        repo1.moveBarcode(1, 1)
+        repo1.moveBarcode(-1, 0)
+        repo1.moveBarcode(0, 99)
+        assertEquals(listOf("First", "Third", "Second"), repo1.barcodes.value.map { it.label })
+
+        // Fresh repository instance should preserve the custom order (not re-sort by timestamp)
+        val repo2 = FileBarcodeRepository(storageFile, dispatcher)
+        assertEquals(listOf("First", "Third", "Second"), repo2.barcodes.value.map { it.label })
+
+        // Adding a new item prepends at index 0 while preserving previously rearranged items
+        repo2.addBarcode("Fourth", "444", "444", BarcodeFormatType.CODE_128)
+        val repo3 = FileBarcodeRepository(storageFile, dispatcher)
+        assertEquals(listOf("Fourth", "First", "Third", "Second"), repo3.barcodes.value.map { it.label })
+    }
 }
