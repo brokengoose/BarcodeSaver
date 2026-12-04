@@ -34,26 +34,11 @@ interface BarcodeRepository {
 }
 
 /**
- * Default sample barcodes pre-populated on first launch.
- */
-val DefaultSampleBarcodes: List<SavedBarcode> = listOf(
-    SavedBarcode(
-        id = "sample-ricks-place",
-        label = "Rick's Place",
-        rawValue = "https://youtu.be/dQw4w9WgXcQ",
-        displayValue = "https://youtu.be/dQw4w9WgXcQ",
-        format = BarcodeFormatType.QR_CODE,
-        createdAtMillis = 1_700_000_000_000L,
-    ),
-)
-
-/**
  * JSON file-backed [BarcodeRepository] using atomic file replacement and mutex synchronization.
  */
 class FileBarcodeRepository(
     private val storageFile: File,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
-    private val initialBarcodes: List<SavedBarcode> = emptyList(),
 ) : BarcodeRepository {
 
     private val json = Json {
@@ -116,16 +101,7 @@ class FileBarcodeRepository(
     }
 
     private fun loadFromDisk(): List<SavedBarcode> {
-        if (!storageFile.exists()) {
-            if (initialBarcodes.isEmpty()) return emptyList()
-            val seeded = initialBarcodes.sortedByDescending { it.createdAtMillis }
-            try {
-                writeAtomically(seeded)
-            } catch (_: Exception) {
-                // Ignore write error during initial seed; in-memory state still holds seeded entries.
-            }
-            return seeded
-        }
+        if (!storageFile.exists()) return emptyList()
         return try {
             val content = storageFile.readText()
             if (content.isBlank()) {

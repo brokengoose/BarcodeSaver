@@ -76,30 +76,4 @@ class FileBarcodeRepositoryTest {
         )
         assertEquals("Ticket", repo.getBarcodeById(added.id)?.label)
     }
-
-    @Test
-    fun `seeds initial barcodes once and does not re-seed after deletion`() = runTest {
-        val storageFile = File(tempFolder.root, "seeded.json")
-        val dispatcher = UnconfinedTestDispatcher(testScheduler)
-
-        val repo1 = FileBarcodeRepository(
-            storageFile = storageFile,
-            ioDispatcher = dispatcher,
-            initialBarcodes = DefaultSampleBarcodes,
-        )
-        assertEquals(1, repo1.barcodes.value.size)
-        assertEquals("Rick's Place", repo1.barcodes.value.first().label)
-        assertEquals("https://youtu.be/dQw4w9WgXcQ", repo1.barcodes.value.first().rawValue)
-        assertTrue(storageFile.exists())
-
-        repo1.deleteBarcode(repo1.barcodes.value.first().id)
-        assertTrue(repo1.barcodes.value.isEmpty())
-
-        val repo2 = FileBarcodeRepository(
-            storageFile = storageFile,
-            ioDispatcher = dispatcher,
-            initialBarcodes = DefaultSampleBarcodes,
-        )
-        assertTrue(repo2.barcodes.value.isEmpty())
-    }
 }

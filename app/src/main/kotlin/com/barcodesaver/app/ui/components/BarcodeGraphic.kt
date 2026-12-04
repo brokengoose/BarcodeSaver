@@ -9,7 +9,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -100,7 +99,7 @@ fun BarcodeGraphic(
                 Icon(
                     imageVector = Icons.Default.QrCode2,
                     contentDescription = contentDescription,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+                    tint = Color.Black.copy(alpha = 0.35f),
                     modifier = Modifier.fillMaxSize(0.5f),
                 )
             }

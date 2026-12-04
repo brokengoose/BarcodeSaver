@@ -4,7 +4,7 @@ An Android app built with Jetpack Compose and Material 3 for scanning, labeling,
 
 ## Features
 
-- **Main Collection Screen**: View all saved barcodes with crisp thumbnails, labels, format badges, and delete confirmation, plus a `+` button to scan new codes. Includes a pre-populated sample QR code (*Rick's Place*) on first launch.
+- **Main Collection Screen**: View all saved barcodes with crisp thumbnails, labels, format badges, and delete confirmation, plus a `+` button to scan new codes.
 - **Live Camera & Photo Scanner**: Defaults to live camera scanning via CameraX + ML Kit (`FORMAT_ALL_FORMATS`), with a torch toggle, **Choose Image** button (`PickVisualMedia`), and **Cancel** button.
 - **Custom Labeling & Local Persistence**: Prompts for a name/label after scanning and saves entries locally in JSON (`saved_barcodes.json`).
 - **Full-Screen & Fold-Aware Detail View**: Displays the barcode graphic as large as possible along with its name, format, decoded contents, **Copy** button, rename/delete actions, and a **Back** button. On foldable devices, automatically splits across vertical or horizontal `FoldingFeature` hinges/creases so the barcode never crosses the folding area.
