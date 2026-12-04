@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Viewfinder corner brackets -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M32,41 L32,33.5 Q32,32 33.5,32 L41,32 M67,32 L74.5,32 Q76,32 76,33.5 L76,41 M32,67 L32,74.5 Q32,76 33.5,76 L41,76 M67,76 L74.5,76 Q76,76 76,74.5 L76,67"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="3.6" />
+
+    <!-- Upper QR finder squares -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M38,38 H51 V51 H38 Z M40.5,40.5 V48.5 H48.5 V40.5 Z M42.5,42.5 H46.5 V46.5 H42.5 Z M57,38 H70 V51 H57 Z M59.5,40.5 V48.5 H67.5 V40.5 Z M61.5,42.5 H65.5 V46.5 H61.5 Z" />
+
+    <!-- Lower 1D barcode bars -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M38,58 H42 V70 H38 Z M45,58 H47.5 V70 H45 Z M50.5,58 H55.5 V70 H50.5 Z M58.5,58 H61 V70 H58.5 Z M64,58 H70 V70 H64 Z" />
+
+    <!-- Horizontal cyan scan line -->
+    <path
+        android:fillColor="#5CE1FF"
+        android:pathData="M34.3,53.2 H73.7 A1.3,1.3 0 0 1 73.7,55.8 H34.3 A1.3,1.3 0 0 1 34.3,53.2 Z" />
+</vector>

@@ -1,0 +1,64 @@
+<resources>
+    <!-- App & Common Actions -->
+    <string name="app_name">Barcode Saver</string>
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_open_link">Open link</string>
+    <string name="field_label_name">Name or label</string>
+
+    <!-- Main Screen -->
+    <string name="action_scan_barcode">Scan barcode</string>
+    <string name="empty_barcodes_title">No saved barcodes yet</string>
+    <string name="empty_barcodes_subtitle">Tap the + button to scan a barcode or QR code with your camera or choose an image.</string>
+    <string name="content_desc_barcode_graphic">%1$s %2$s</string>
+    <string name="content_desc_delete_barcode">Delete %1$s</string>
+    <string name="dialog_delete_title">Delete barcode?</string>
+    <string name="dialog_delete_message">Remove \"%1$s\" from your saved barcodes?</string>
+
+    <!-- Scanner Screen -->
+    <string name="scanner_title">Scanner</string>
+    <string name="scanner_hint_point_camera">Point camera at a barcode or QR code</string>
+    <string name="scanner_flash_on">Turn flash on</string>
+    <string name="scanner_flash_off">Turn flash off</string>
+    <string name="action_choose_image">Choose Image</string>
+    <string name="scanner_permission_title">Camera permission is needed for live scanning</string>
+    <string name="scanner_permission_message">You can grant camera access or tap Choose Image below to scan a saved photo.</string>
+    <string name="action_allow_camera">Allow Camera</string>
+    <string name="scanner_error_no_barcode_in_image">No barcode or QR code found in the selected image.</string>
+    <string name="scanner_error_scan_image_failed">Could not scan the selected image.</string>
+    <string name="scanner_error_read_image_failed">Failed to read the selected image.</string>
+    <string name="dialog_label_title">Name this %1$s</string>
+    <string name="dialog_label_scanned_contents">Scanned contents</string>
+    <string name="field_placeholder_name">e.g. Library Card, Guest Wi-Fi</string>
+    <string name="action_scan_again">Scan Again</string>
+
+    <!-- Detail Screen -->
+    <string name="detail_default_title">Barcode</string>
+    <string name="action_rename_barcode">Rename barcode</string>
+    <string name="action_delete_barcode">Delete barcode</string>
+    <string name="detail_not_found">Barcode not found</string>
+    <string name="action_back_to_barcodes">Back to Barcodes</string>
+    <string name="detail_contents_title">Contents</string>
+    <string name="dialog_rename_title">Rename barcode</string>
+    <string name="snackbar_copied">Copied to clipboard</string>
+    <string name="snackbar_unable_to_open_link">Unable to open link</string>
+
+    <!-- Barcode Formats -->
+    <string name="format_qr_code">QR Code</string>
+    <string name="format_aztec">Aztec</string>
+    <string name="format_data_matrix">Data Matrix</string>
+    <string name="format_pdf417">PDF417</string>
+    <string name="format_ean_13">EAN-13</string>
+    <string name="format_ean_8">EAN-8</string>
+    <string name="format_upc_a">UPC-A</string>
+    <string name="format_upc_e">UPC-E</string>
+    <string name="format_code_128">Code 128</string>
+    <string name="format_code_39">Code 39</string>
+    <string name="format_code_93">Code 93</string>
+    <string name="format_codabar">Codabar</string>
+    <string name="format_itf">ITF</string>
+    <string name="format_unknown">Barcode</string>
+</resources>
