@@ -174,16 +174,25 @@ fun BarcodeDetailScreen(
         }
 
         val openUrlAction: (String) -> Unit = { url ->
-            try {
-                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-                context.startActivity(intent)
-            } catch (_: ActivityNotFoundException) {
+            val validatedUrl = extractOpenableUrl(url)
+            if (validatedUrl == null) {
                 coroutineScope.launch {
                     snackbarHostState.showSnackbar(context.getString(R.string.snackbar_unable_to_open_link))
                 }
-            } catch (_: Exception) {
-                coroutineScope.launch {
-                    snackbarHostState.showSnackbar(context.getString(R.string.snackbar_unable_to_open_link))
+            } else {
+                try {
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(validatedUrl)).apply {
+                        addCategory(Intent.CATEGORY_BROWSABLE)
+                    }
+                    context.startActivity(intent)
+                } catch (_: ActivityNotFoundException) {
+                    coroutineScope.launch {
+                        snackbarHostState.showSnackbar(context.getString(R.string.snackbar_unable_to_open_link))
+                    }
+                } catch (_: Exception) {
+                    coroutineScope.launch {
+                        snackbarHostState.showSnackbar(context.getString(R.string.snackbar_unable_to_open_link))
+                    }
                 }
             }
         }
