@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Barcode Saver for Android</title>
+  <meta name="description" content="Open-source Android app for scanning, labeling, organizing, and displaying barcodes and QR codes offline.">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header class="site-header">
+      <div class="app-identity">
+        <img class="app-icon" src="icon.svg" alt="Barcode Saver app icon" width="56" height="56">
+        <div>
+          <h1 class="app-title">Barcode Saver</h1>
+          <p class="app-summary">Offline Android app for storing and displaying barcodes and QR codes.</p>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="button button-primary" href="https://github.com/brokengoose/BarcodeSaver/releases">Download APK</a>
+        <a class="button button-secondary" href="https://github.com/brokengoose/BarcodeSaver">Source on GitHub</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="section" aria-labelledby="screenshots-heading">
+        <h2 id="screenshots-heading">Screenshots</h2>
+        <div class="screenshot-grid">
+          <figure class="shot">
+            <img src="screenshots/main-screen.png" alt="Main screen listing saved Code 128 and QR barcodes" width="360" height="780">
+            <figcaption>Saved collection</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="screenshots/scanner-screen.png" alt="Live camera barcode scanner with photo picker and manual entry buttons" width="360" height="780">
+            <figcaption>Live camera scanner</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="screenshots/manual-entry.png" alt="Manual barcode entry dialog with format picker and live preview" width="360" height="780">
+            <figcaption>Manual entry</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="screenshots/detail-code128.png" alt="Full-screen Code 128 barcode detail view" width="360" height="780">
+            <figcaption>Full-screen barcode</figcaption>
+          </figure>
+        </div>
+
+        <div class="screenshot-grid" style="margin-top: 16px;">
+          <figure class="shot">
+            <img src="screenshots/detail-light.png" alt="QR code detail view with clickable link in light mode" width="360" height="780" loading="lazy">
+            <figcaption>Clickable links &amp; copy</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="screenshots/detail-dark.png" alt="Dark mode detail view keeping the QR code pure black on white" width="360" height="780" loading="lazy">
+            <figcaption>Dark mode</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="screenshots/reorder-mode.png" alt="Reorder mode with drag handles and Move Up and Move Down buttons" width="360" height="780" loading="lazy">
+            <figcaption>Persistent reordering</figcaption>
+          </figure>
+        </div>
+
+        <figure class="shot foldable-shot">
+          <img src="screenshots/detail-foldable.png" alt="Fold-aware split detail view keeping the QR code off the hinge on an unfolded foldable phone" width="440" height="440" loading="lazy">
+          <figcaption>Fold-aware split layout keeps barcodes off the center hinge</figcaption>
+        </figure>
+      </section>
+
+      <section class="section" aria-labelledby="features-heading">
+        <h2 id="features-heading">Features</h2>
+        <ul class="feature-list">
+          <li class="feature-item">
+            <h3>Camera, photo, or manual entry</h3>
+            <p>Scan barcodes live with CameraX and ML Kit, import from an existing image, or type a code directly with format validation.</p>
+          </li>
+          <li class="feature-item">
+            <h3>Wide format support</h3>
+            <p>Supports QR Code, Code 128, Code 39, Codabar, EAN-13, EAN-8, UPC-A, UPC-E, ITF, PDF417, Aztec, and Data Matrix.</p>
+          </li>
+          <li class="feature-item">
+            <h3>High-contrast scanning view</h3>
+            <p>Barcodes always render pure black on a white quiet zone in both light and dark themes, and stay off the hinge on foldable devices.</p>
+          </li>
+          <li class="feature-item">
+            <h3>Organize your cards</h3>
+            <p>Add custom labels, switch barcode formats later, reorder entries via drag-and-drop or buttons, copy contents, and open URLs directly.</p>
+          </li>
+          <li class="feature-item">
+            <h3>Local and private</h3>
+            <p>Saved locally on your device in JSON. No account, no ads, and no tracking.</p>
+          </li>
+          <li class="feature-item">
+            <h3>Material 3 &amp; Android 7.0+</h3>
+            <p>Adapts to system light/dark themes and Android 12+ dynamic wallpaper colors while supporting Android 7.0 (API 24) and newer.</p>
+          </li>
+        </ul>
+      </section>
+
+      <section class="section" aria-labelledby="download-heading">
+        <h2 id="download-heading">Download &amp; Install</h2>
+        <div class="install-box">
+          <ol class="install-steps">
+            <li>Open the <a href="https://github.com/brokengoose/BarcodeSaver/releases">GitHub Releases page</a> on your Android phone.</li>
+            <li>Download the latest <code>BarcodeSaver-*.apk</code> file (currently <code>v1.0.0-beta.4</code>).</li>
+            <li>Open the downloaded APK and allow installation from your browser or file manager if prompted.</li>
+          </ol>
+          <div class="actions">
+            <a class="button button-primary" href="https://github.com/brokengoose/BarcodeSaver/releases/tag/v1.0.0-beta.4">Download v1.0.0-beta.4 APK</a>
+            <a class="button button-secondary" href="https://github.com/brokengoose/BarcodeSaver/releases">All Releases</a>
+          </div>
+          <p class="meta">Requires Android 7.0 (Nougat) or higher. Open source under the MIT License.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>Barcode Saver — MIT License</span>
+      <span>
+        <a href="https://github.com/brokengoose/BarcodeSaver">GitHub Repository</a> ·
+        <a href="https://github.com/brokengoose/BarcodeSaver/issues">Issues</a>
+      </span>
+    </footer>
+  </div>
+</body>
+</html>
