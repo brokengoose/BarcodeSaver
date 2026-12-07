@@ -21,7 +21,7 @@ On foldable devices, the barcode stays cleanly inside one pane and never crosses
 ## Features
 
 - **Main Collection Screen & Persistent Reordering**: View all saved barcodes with crisp thumbnails, labels, format badges, and delete confirmation; rearrange items anytime via drag-and-drop handles or Move Up / Move Down buttons (persisted across restarts), and tap `+` to add new codes.
-- **Live Camera, Photo & Manual Entry**: Defaults to live camera scanning via CameraX + ML Kit (`FORMAT_ALL_FORMATS`), with a torch toggle, **Choose Image** (`PickVisualMedia`), **Enter Manually** (defaulting to **Code 128** with format selection, live preview, and validation), and **Cancel**.
+- **Live Camera, Photo & Manual Entry**: Defaults to live camera scanning via CameraX + ML Kit (`FORMAT_ALL_FORMATS`), with a torch toggle, **Choose Image** (`PickVisualMedia`), **Enter Manually** (defaulting to **Code 128** with format selection including **Code 93** and **None** for text-only entries, live preview, and async validation), and **Cancel**.
 - **Custom Labeling, Format Editing & Local Persistence**: Prompts for a name/label after scanning, supports editing both the label and barcode format from the detail screen, and saves entries locally in JSON (`saved_barcodes.json`).
 - **Full-Screen & Fold-Aware Detail View**: Displays the barcode graphic as large as possible along with its name, format, decoded contents, **Copy** button, edit/delete actions, and a **Back** button. On foldable devices, automatically splits across vertical or horizontal `FoldingFeature` hinges/creases so the barcode never crosses the folding area.
 - **Clickable Links**: Automatically detects `http://`, `https://`, and `www.` URLs in barcode contents so tapping opens the link in your browser.
