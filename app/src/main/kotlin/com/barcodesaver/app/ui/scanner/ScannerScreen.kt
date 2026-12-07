@@ -81,11 +81,11 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.barcodesaver.app.R
-import com.barcodesaver.app.barcode.canEncodeFormat
 import com.barcodesaver.app.data.BarcodeFormatType
 import com.barcodesaver.app.ui.components.BarcodeFormatDropdown
 import com.barcodesaver.app.ui.components.BarcodeGraphic
 import com.barcodesaver.app.ui.components.labelResId
+import com.barcodesaver.app.ui.components.rememberCanEncodeFormat
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
@@ -622,9 +622,8 @@ private fun ManualEntryDialog(
     val focusRequester = remember { FocusRequester() }
 
     val trimmedValue = valueText.trim()
-    val isValidForFormat = remember(trimmedValue, selectedFormat) {
-        trimmedValue.isNotEmpty() && canEncodeFormat(trimmedValue, selectedFormat)
-    }
+    val formatValidation = rememberCanEncodeFormat(trimmedValue, selectedFormat)
+    val isValidForFormat = formatValidation == true
 
     LaunchedEffect(Unit) {
         focusRequester.requestFocus()
@@ -683,31 +682,37 @@ private fun ManualEntryDialog(
                     modifier = Modifier.fillMaxWidth(),
                 )
 
-                if (trimmedValue.isNotEmpty()) {
-                    if (isValidForFormat) {
-                        val formatLabel = stringResource(selectedFormat.labelResId())
-                        BarcodeGraphic(
-                            rawValue = trimmedValue,
-                            format = selectedFormat,
-                            contentDescription = stringResource(
-                                R.string.content_desc_barcode_graphic,
-                                labelText.ifBlank { trimmedValue },
-                                formatLabel,
-                            ),
-                            isThumbnail = true,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(96.dp),
-                        )
-                    } else {
-                        Text(
-                            text = stringResource(
-                                R.string.error_invalid_for_format,
-                                stringResource(selectedFormat.labelResId()),
-                            ),
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall,
-                        )
+                if (trimmedValue.isNotEmpty() && selectedFormat.displaysBarcode) {
+                    when (formatValidation) {
+                        true -> {
+                            val formatLabel = stringResource(selectedFormat.labelResId())
+                            BarcodeGraphic(
+                                rawValue = trimmedValue,
+                                format = selectedFormat,
+                                contentDescription = stringResource(
+                                    R.string.content_desc_barcode_graphic,
+                                    labelText.ifBlank { trimmedValue },
+                                    formatLabel,
+                                ),
+                                isThumbnail = true,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(96.dp),
+                            )
+                        }
+
+                        false -> {
+                            Text(
+                                text = stringResource(
+                                    R.string.error_invalid_for_format,
+                                    stringResource(selectedFormat.labelResId()),
+                                ),
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+
+                        null -> Unit
                     }
                 }
             }

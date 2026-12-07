@@ -25,6 +25,7 @@ val SelectableBarcodeFormats: List<BarcodeFormatType> = listOf(
     BarcodeFormatType.CODE_128,
     BarcodeFormatType.QR_CODE,
     BarcodeFormatType.CODE_39,
+    BarcodeFormatType.CODE_93,
     BarcodeFormatType.CODABAR,
     BarcodeFormatType.UPC_A,
     BarcodeFormatType.EAN_13,
@@ -34,6 +35,7 @@ val SelectableBarcodeFormats: List<BarcodeFormatType> = listOf(
     BarcodeFormatType.PDF417,
     BarcodeFormatType.AZTEC,
     BarcodeFormatType.DATA_MATRIX,
+    BarcodeFormatType.NONE,
 )
 
 /**

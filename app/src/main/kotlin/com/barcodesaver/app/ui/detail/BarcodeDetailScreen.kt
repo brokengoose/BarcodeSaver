@@ -65,13 +65,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.barcodesaver.app.R
-import com.barcodesaver.app.barcode.canEncodeFormat
 import com.barcodesaver.app.barcode.extractOpenableUrl
 import com.barcodesaver.app.data.BarcodeFormatType
 import com.barcodesaver.app.data.SavedBarcode
 import com.barcodesaver.app.ui.components.BarcodeFormatDropdown
 import com.barcodesaver.app.ui.components.BarcodeGraphic
 import com.barcodesaver.app.ui.components.labelResId
+import com.barcodesaver.app.ui.components.rememberCanEncodeFormat
 import com.barcodesaver.app.ui.foldable.FoldGeometry
 import com.barcodesaver.app.ui.foldable.FoldOrientation
 import com.barcodesaver.app.ui.foldable.FoldSplitLayout
@@ -205,10 +205,14 @@ fun BarcodeDetailScreen(
                     containerBounds = coordinates.boundsInWindow()
                 },
         ) {
-            val split = computeFoldSplit(
-                containerBounds = containerBounds,
-                fold = foldGeometry,
-            )
+            val split = if (barcode.format.displaysBarcode) {
+                computeFoldSplit(
+                    containerBounds = containerBounds,
+                    fold = foldGeometry,
+                )
+            } else {
+                FoldSplitLayout.SinglePane
+            }
             val density = LocalDensity.current
 
             when (split) {
@@ -362,8 +366,15 @@ private fun SinglePaneDetailContent(
     modifier: Modifier = Modifier,
 ) {
     val formatLabel = stringResource(barcode.format.labelResId())
+    val contentModifier = if (barcode.format.displaysBarcode) {
+        modifier.padding(16.dp)
+    } else {
+        modifier
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp)
+    }
     Column(
-        modifier = modifier.padding(16.dp),
+        modifier = contentModifier,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Row(
@@ -386,18 +397,20 @@ private fun SinglePaneDetailContent(
             )
         }
 
-        BarcodeGraphic(
-            rawValue = barcode.rawValue,
-            format = barcode.format,
-            contentDescription = stringResource(
-                R.string.content_desc_barcode_graphic,
-                barcode.label,
-                formatLabel,
-            ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-        )
+        if (barcode.format.displaysBarcode) {
+            BarcodeGraphic(
+                rawValue = barcode.rawValue,
+                format = barcode.format,
+                contentDescription = stringResource(
+                    R.string.content_desc_barcode_graphic,
+                    barcode.label,
+                    formatLabel,
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+            )
+        }
 
         ContentsCard(
             barcode = barcode,
@@ -559,9 +572,8 @@ private fun EditBarcodeDialog(
             if (barcode.format == BarcodeFormatType.UNKNOWN) BarcodeFormatType.QR_CODE else barcode.format,
         )
     }
-    val isValidForFormat = remember(barcode.rawValue, selectedFormat) {
-        canEncodeFormat(barcode.rawValue, selectedFormat)
-    }
+    val formatValidation = rememberCanEncodeFormat(barcode.rawValue, selectedFormat)
+    val isValidForFormat = formatValidation == true
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -585,30 +597,38 @@ private fun EditBarcodeDialog(
                     modifier = Modifier.fillMaxWidth(),
                 )
 
-                if (isValidForFormat) {
-                    val formatLabel = stringResource(selectedFormat.labelResId())
-                    BarcodeGraphic(
-                        rawValue = barcode.rawValue,
-                        format = selectedFormat,
-                        contentDescription = stringResource(
-                            R.string.content_desc_barcode_graphic,
-                            labelText.ifBlank { barcode.label },
-                            formatLabel,
-                        ),
-                        isThumbnail = true,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(96.dp),
-                    )
-                } else {
-                    Text(
-                        text = stringResource(
-                            R.string.error_invalid_for_format,
-                            stringResource(selectedFormat.labelResId()),
-                        ),
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
+                if (selectedFormat.displaysBarcode) {
+                    when (formatValidation) {
+                        true -> {
+                            val formatLabel = stringResource(selectedFormat.labelResId())
+                            BarcodeGraphic(
+                                rawValue = barcode.rawValue,
+                                format = selectedFormat,
+                                contentDescription = stringResource(
+                                    R.string.content_desc_barcode_graphic,
+                                    labelText.ifBlank { barcode.label },
+                                    formatLabel,
+                                ),
+                                isThumbnail = true,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(96.dp),
+                            )
+                        }
+
+                        false -> {
+                            Text(
+                                text = stringResource(
+                                    R.string.error_invalid_for_format,
+                                    stringResource(selectedFormat.labelResId()),
+                                ),
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+
+                        null -> Unit
+                    }
                 }
             }
         },

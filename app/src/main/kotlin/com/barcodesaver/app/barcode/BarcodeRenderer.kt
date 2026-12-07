@@ -28,7 +28,9 @@ fun encodeBarcodeMatrix(
     targetWidth: Int,
     targetHeight: Int,
 ): EncodedBarcode? {
-    if (rawValue.isEmpty() || targetWidth <= 0 || targetHeight <= 0) return null
+    if (!format.displaysBarcode || rawValue.isEmpty() || targetWidth <= 0 || targetHeight <= 0) {
+        return null
+    }
 
     val candidateFormats = buildList {
         add(format)
@@ -60,11 +62,12 @@ fun encodeBarcodeMatrix(
 }
 
 /**
- * Returns `true` if [rawValue] can be directly encoded in [format] without falling back to
- * another symbology.
+ * Returns `true` if [rawValue] is valid for [format] without falling back to another symbology.
+ * [BarcodeFormatType.NONE] accepts any non-empty value because no barcode graphic is encoded.
  */
 fun canEncodeFormat(rawValue: String, format: BarcodeFormatType): Boolean {
     if (rawValue.isEmpty()) return false
+    if (!format.displaysBarcode) return true
     val zxingFormat = format.toZxingFormat() ?: return false
     return tryEncode(MultiFormatWriter(), rawValue, zxingFormat, targetWidth = 200, targetHeight = 200) != null
 }

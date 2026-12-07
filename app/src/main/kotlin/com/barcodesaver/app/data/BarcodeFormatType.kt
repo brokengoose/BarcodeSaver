@@ -25,7 +25,12 @@ enum class BarcodeFormatType(
     CODE_93("Code 93", isSquare2D = false),
     CODABAR("Codabar", isSquare2D = false),
     ITF("ITF", isSquare2D = false),
+    NONE("None", isSquare2D = false),
     UNKNOWN("Barcode", isSquare2D = false);
+
+    /** Returns `true` when this format renders a visual barcode graphic. */
+    val displaysBarcode: Boolean
+        get() = this != NONE
 
     /** Maps this format to its corresponding ZXing [BarcodeFormat], or null if unknown. */
     fun toZxingFormat(): BarcodeFormat? = when (this) {
@@ -42,7 +47,7 @@ enum class BarcodeFormatType(
         CODE_93 -> BarcodeFormat.CODE_93
         CODABAR -> BarcodeFormat.CODABAR
         ITF -> BarcodeFormat.ITF
-        UNKNOWN -> null
+        NONE, UNKNOWN -> null
     }
 
     companion object {

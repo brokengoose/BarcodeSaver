@@ -1,6 +1,7 @@
 package com.barcodesaver.app.barcode
 
 import com.barcodesaver.app.data.BarcodeFormatType
+import com.barcodesaver.app.ui.components.SelectableBarcodeFormats
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -19,6 +20,7 @@ class BarcodeRendererTest {
             BarcodeFormatType.PDF417 to "PDF417-BOARDING-PASS",
             BarcodeFormatType.CODE_128 to "CODE128-998877",
             BarcodeFormatType.CODE_39 to "CODE39TEST",
+            BarcodeFormatType.CODE_93 to "CODE93TEST",
             BarcodeFormatType.EAN_13 to "4006381333931",
             BarcodeFormatType.UPC_A to "036000291452",
         )
@@ -71,11 +73,28 @@ class BarcodeRendererTest {
         assertTrue(canEncodeFormat("4006381333931", BarcodeFormatType.EAN_13))
         assertTrue(canEncodeFormat("036000291452", BarcodeFormatType.UPC_A))
         assertTrue(canEncodeFormat("CODE39-123", BarcodeFormatType.CODE_39))
+        assertTrue(canEncodeFormat("CODE93-123", BarcodeFormatType.CODE_93))
         assertTrue(canEncodeFormat("1234567890", BarcodeFormatType.CODABAR))
 
         assertFalse(canEncodeFormat("", BarcodeFormatType.CODE_128))
         assertFalse(canEncodeFormat("NOT-EAN", BarcodeFormatType.EAN_13))
         assertFalse(canEncodeFormat("12345", BarcodeFormatType.UPC_A))
         assertFalse(canEncodeFormat("https://example.com", BarcodeFormatType.UNKNOWN))
+    }
+
+    @Test
+    fun `none format never renders a barcode matrix and accepts any non-empty payload`() {
+        assertFalse(BarcodeFormatType.NONE.displaysBarcode)
+        assertNull(BarcodeFormatType.NONE.toZxingFormat())
+        assertNull(encodeBarcodeMatrix("ANY-TEXT-123", BarcodeFormatType.NONE, 400, 200))
+        assertTrue(canEncodeFormat("ANY-TEXT-123", BarcodeFormatType.NONE))
+        assertFalse(canEncodeFormat("", BarcodeFormatType.NONE))
+    }
+
+    @Test
+    fun `selectable barcode formats include all user-selectable formats without duplicates`() {
+        val expected = BarcodeFormatType.entries.filter { it != BarcodeFormatType.UNKNOWN }.toSet()
+        assertEquals(expected.size, SelectableBarcodeFormats.size)
+        assertEquals(expected, SelectableBarcodeFormats.toSet())
     }
 }

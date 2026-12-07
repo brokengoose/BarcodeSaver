@@ -20,5 +20,6 @@ fun BarcodeFormatType.labelResId(): Int = when (this) {
     BarcodeFormatType.CODE_93 -> R.string.format_code_93
     BarcodeFormatType.CODABAR -> R.string.format_codabar
     BarcodeFormatType.ITF -> R.string.format_itf
+    BarcodeFormatType.NONE -> R.string.format_none
     BarcodeFormatType.UNKNOWN -> R.string.format_unknown
 }

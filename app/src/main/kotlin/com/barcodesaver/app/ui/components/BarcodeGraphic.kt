@@ -21,11 +21,44 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+import com.barcodesaver.app.barcode.canEncodeFormat
 import com.barcodesaver.app.barcode.encodeBarcodeMatrix
 import com.barcodesaver.app.barcode.toBitmap
 import com.barcodesaver.app.data.BarcodeFormatType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+
+/**
+ * Asynchronously checks whether [rawValue] can be directly encoded in [format] on
+ * [Dispatchers.Default]. Returns `null` while validation is in progress for a non-empty value.
+ */
+@Composable
+fun rememberCanEncodeFormat(
+    rawValue: String,
+    format: BarcodeFormatType,
+): Boolean? {
+    val isValid by produceState<Boolean?>(
+        initialValue = when {
+            rawValue.isEmpty() -> false
+            !format.displaysBarcode -> true
+            else -> null
+        },
+        rawValue,
+        format,
+    ) {
+        when {
+            rawValue.isEmpty() -> value = false
+            !format.displaysBarcode -> value = true
+            else -> {
+                value = null
+                value = withContext(Dispatchers.Default) {
+                    canEncodeFormat(rawValue, format)
+                }
+            }
+        }
+    }
+    return isValid
+}
 
 /**
  * Renders a crisp, scannable barcode or QR code inside a white quiet-zone container.
@@ -38,6 +71,8 @@ fun BarcodeGraphic(
     modifier: Modifier = Modifier,
     isThumbnail: Boolean = false,
 ) {
+    if (!format.displaysBarcode) return
+
     val targetWidth = if (isThumbnail) 320 else 900
     val targetHeight = when {
         format.isSquare2D && isThumbnail -> 320

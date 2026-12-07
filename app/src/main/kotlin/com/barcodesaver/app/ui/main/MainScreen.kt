@@ -355,19 +355,21 @@ private fun SavedBarcodeCard(
                 )
             }
 
-            BarcodeGraphic(
-                rawValue = barcode.rawValue,
-                format = barcode.format,
-                contentDescription = stringResource(
-                    R.string.content_desc_barcode_graphic,
-                    barcode.label,
-                    formatLabel,
-                ),
-                isThumbnail = true,
-                modifier = Modifier.size(width = 104.dp, height = 84.dp),
-            )
+            if (barcode.format.displaysBarcode) {
+                BarcodeGraphic(
+                    rawValue = barcode.rawValue,
+                    format = barcode.format,
+                    contentDescription = stringResource(
+                        R.string.content_desc_barcode_graphic,
+                        barcode.label,
+                        formatLabel,
+                    ),
+                    isThumbnail = true,
+                    modifier = Modifier.size(width = 104.dp, height = 84.dp),
+                )
 
-            Spacer(modifier = Modifier.width(12.dp))
+                Spacer(modifier = Modifier.width(12.dp))
+            }
 
             Column(
                 modifier = Modifier.weight(1f),

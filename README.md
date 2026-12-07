@@ -31,7 +31,7 @@ On foldable devices, the barcode stays cleanly inside one pane and never crosses
 ## Requirements
 
 - **Android 7.0 (Nougat, API level 24)** or higher
-- Gradle 9.1.0 / Kotlin 2.3.20 / Android Gradle Plugin 9.0.1 (JDK 17 toolchain)
+- Gradle 9.3.1 / Kotlin 2.3.20 / Android Gradle Plugin 9.1.1 (JDK 17 toolchain)
 
 ## Building & Testing
 

@@ -72,5 +72,6 @@
     <string name="format_code_93">Code 93</string>
     <string name="format_codabar">Codabar</string>
     <string name="format_itf">ITF</string>
+    <string name="format_none">None</string>
     <string name="format_unknown">Barcode</string>
 </resources>
